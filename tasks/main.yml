@@ -17474,7 +17474,8 @@
 
       \)[ \t]*(?:\#[^\n]*)?(?:\n|$)'
     replace: ''
-  loop: '{{ [''/etc/rsyslog.conf''] + (_rsyslog_config_files.files | map(attribute=''path'') | list) }}'
+  loop: "{{ ['/etc/rsyslog.conf'] + (_rsyslog_config_files.files | map(attri\
+        bute='path') | list) }}"
   register: rsyslog_cron_blocks
   when:
   - DISA_STIG_RHEL_10_200648 | bool
@@ -17497,12 +17498,14 @@
   - no_reboot_needed
   - rsyslog_cron_logging
 
-- name: Ensure cron Is Logging To Rsyslog - Remove All-Facility Entries Pointing to /var/log/cron
+- name: Ensure cron Is Logging To Rsyslog - Remove All-Facility Entries Pointing
+          to /var/log/cron
   ansible.builtin.lineinfile:
     path: '{{ item }}'
     regexp: ^\s*\*\.\*\s+/var/log/cron\s*$
     state: absent
-  loop: '{{ [''/etc/rsyslog.conf''] + (_rsyslog_config_files.files | map(attribute=''path'') | list) }}'
+  loop: "{{ ['/etc/rsyslog.conf'] + (_rsyslog_config_files.files | map(attri\
+        bute='path') | list) }}"
   register: rsyslog_cron_wildcards
   when:
   - DISA_STIG_RHEL_10_200648 | bool
@@ -17528,7 +17531,7 @@
 - name: Ensure cron Is Logging To Rsyslog - Check if the parameter cron.* is configured in /etc/rsyslog.conf
   ansible.builtin.lineinfile:
     path: /etc/rsyslog.conf
-    regexp: ^\s*{{ "cron.*"| regex_escape }}\s+
+    regexp: ^\s*{{ "cron.*" | regex_escape }}\s+
     state: absent
   check_mode: true
   changed_when: false
@@ -17558,7 +17561,7 @@
   ansible.builtin.find:
     paths:
     - /etc/rsyslog.d
-    contains: ^\s*{{ "cron.*"| regex_escape }}\s+
+    contains: ^\s*{{ "cron.*" | regex_escape }}\s+
     recurse: 'no'
     patterns: '*.conf'
   register: _config_dir_has_parameter
@@ -17611,7 +17614,7 @@
 - name: Ensure cron Is Logging To Rsyslog - Check if the parameter cron.* is configured correctly in /etc/rsyslog.conf
   ansible.builtin.lineinfile:
     path: /etc/rsyslog.conf
-    regexp: ^\s*{{ "cron.*"| regex_escape }}\s+/var/log/cron$
+    regexp: ^\s*{{ "cron.*" | regex_escape }}\s+/var/log/cron$
     state: absent
   check_mode: true
   changed_when: false
@@ -17642,7 +17645,7 @@
   ansible.builtin.find:
     paths:
     - /etc/rsyslog.d
-    contains: ^\s*{{ "cron.*"| regex_escape }}\s+/var/log/cron$
+    contains: ^\s*{{ "cron.*" | regex_escape }}\s+/var/log/cron$
     recurse: 'no'
     patterns: '*.conf'
   register: _config_dir_correctly
@@ -17673,7 +17676,7 @@
     ansible.builtin.lineinfile:
       path: /etc/rsyslog.conf
       create: false
-      regexp: (?i)^\s*{{ "cron.*"| regex_escape }}\s+
+      regexp: (?i)^\s*{{ "cron.*" | regex_escape }}\s+
       mode: '0644'
       state: absent
     register: rsyslog_cron_config_file_cleanup
@@ -17687,14 +17690,14 @@
       recurse: 'no'
       follow: 'no'
       patterns: '*.conf'
-      contains: ^\s*{{ "cron.*"| regex_escape }}\s+
+      contains: ^\s*{{ "cron.*" | regex_escape }}\s+
     register: _etc_rsyslog_d_has_parameter
     when: _etc_rsyslog_d_exists.stat.isdir is defined and _etc_rsyslog_d_exists.stat.isdir
   - name: Remove parameter from files in /etc/rsyslog.d
     ansible.builtin.lineinfile:
       path: '{{ item.path }}'
       create: false
-      regexp: (?i)^\s*{{ "cron.*"| regex_escape }}\s+
+      regexp: (?i)^\s*{{ "cron.*" | regex_escape }}\s+
       mode: '0644'
       state: absent
     with_items: '{{ _etc_rsyslog_d_has_parameter.files | default([]) }}'
@@ -17704,7 +17707,7 @@
     ansible.builtin.lineinfile:
       path: /etc/rsyslog.d/cron.conf
       create: true
-      regexp: (?i)^\s*{{ "cron.*"| regex_escape }}\s+
+      regexp: (?i)^\s*{{ "cron.*" | regex_escape }}\s+
       mode: '0644'
       line: cron.* /var/log/cron
       state: present
@@ -17747,8 +17750,9 @@
   - rsyslog_cron_logging | bool
   - '"kernel-core" in ansible_facts.packages'
   - '"rsyslog" in ansible_facts.packages'
-  - rsyslog_cron_blocks is changed or rsyslog_cron_wildcards is changed or rsyslog_cron_config_file_cleanup is changed or
-    rsyslog_cron_config_dir_cleanup is changed or rsyslog_cron_config is changed
+  - "rsyslog_cron_blocks is changed or rsyslog_cron_wildcards is changed or \
+    rsyslog_cron_config_file_cleanup is changed or rsyslog_cron_config_dir_c\
+    leanup is changed or rsyslog_cron_config is changed"
   tags:
   - CCE-90383-1
   - DISA-STIG-RHEL-10-200648
