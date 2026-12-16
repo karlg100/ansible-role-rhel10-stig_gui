@@ -38352,32 +38352,36 @@
   - medium_severity
   - no_reboot_needed
 
-- name: Verify Permissions on Cron Configuration Files Are Not Modified - Verify ownership and permissions of cron packages
+- name: Verify Permissions on Cron Configuration Files Are Not Modified - Verify
+          ownership and permissions of cron packages
   ansible.builtin.command:
     argv:
-    - rpm
-    - --verify
-    - --nodeps
-    - --nosignature
-    - --noscripts
-    - --nofiledigest
-    - --nosize
-    - --nomtime
-    - --nordev
-    - --nocaps
-    - --nolinkto
-    - --noghost
-    - '{{ item }}'
+      - rpm
+      - --verify
+      - --nodeps
+      - --nosignature
+      - --noscripts
+      - --nofiledigest
+      - --nosize
+      - --nomtime
+      - --nordev
+      - --nocaps
+      - --nolinkto
+      - --noghost
+      - '{{ item }}'
   loop:
-  - cronie
-  - crontabs
+    - cronie
+    - crontabs
   register: file_permissions_cron_not_modified_verify
   changed_when: false
   check_mode: false
-  failed_when: "file_permissions_cron_not_modified_verify.rc not in [0, 1] or file_permissions_cron_not_modified_verify.stderr\
-    \ | length > 0 or (file_permissions_cron_not_modified_verify.rc == 1 and\n file_permissions_cron_not_modified_verify.stdout_lines\
-    \ | length == 0) or\n(file_permissions_cron_not_modified_verify.stdout_lines |\n reject('match', '^[.][M.][.][.][.][U.][G.][.][.]\
-    \ ') | list | length > 0)"
+  failed_when: "file_permissions_cron_not_modified_verify.rc not in [0, 1] o\
+               r file_permissions_cron_not_modified_verify.stderr | length >\
+               \ 0 or (file_permissions_cron_not_modified_verify.rc == 1 and\
+               \n file_permissions_cron_not_modified_verify.stdout_lines | l\
+               ength == 0) or\n(file_permissions_cron_not_modified_verify.st\
+               dout_lines |\n reject('match', '^[.][M.][.][.][.][U.][G.][.][\
+               .] ') | list | length > 0)"
   when:
   - DISA_STIG_RHEL_10_400230 | bool
   - file_permissions_cron_not_modified | bool
@@ -38399,12 +38403,13 @@
   - no_reboot_needed
   - restrict_strategy
 
-- name: Verify Permissions on Cron Configuration Files Are Not Modified - Restore ownership of cron package files
+- name: "Verify Permissions on Cron Configuration Files Are Not Modified - R\
+        estore ownership of cron package files"
   ansible.builtin.command:
     argv:
-    - rpm
-    - --setugids
-    - '{{ item.item }}'
+      - rpm
+      - --setugids
+      - '{{ item.item }}'
   loop: '{{ file_permissions_cron_not_modified_verify.results }}'
   loop_control:
     label: '{{ item.item }}'
@@ -38431,12 +38436,13 @@
   - no_reboot_needed
   - restrict_strategy
 
-- name: Verify Permissions on Cron Configuration Files Are Not Modified - Restore permissions of cron package files
+- name: "Verify Permissions on Cron Configuration Files Are Not Modified - R\
+        estore permissions of cron package files"
   ansible.builtin.command:
     argv:
-    - rpm
-    - --setperms
-    - '{{ item.item }}'
+      - rpm
+      - --setperms
+      - '{{ item.item }}'
   loop: '{{ file_permissions_cron_not_modified_verify.results }}'
   loop_control:
     label: '{{ item.item }}'
@@ -38449,8 +38455,8 @@
   - no_reboot_needed | bool
   - restrict_strategy | bool
   - '"kernel-core" in ansible_facts.packages'
-  - item.stdout_lines | select('match', '^.M') | list | length > 0 or item.stdout_lines | select('match', '^.....(U.|.G)')
-    | list | length > 0
+  - "item.stdout_lines | select('match', '^.M') | list | length > 0 or item.\
+    stdout_lines | select('match', '^.....(U.|.G)') | list | length > 0"
   changed_when: true
   tags:
   - CCE-88846-1
@@ -38464,29 +38470,32 @@
   - no_reboot_needed
   - restrict_strategy
 
-- name: Verify Permissions on Cron Configuration Files Are Not Modified - Confirm ownership and permissions of cron packages
+- name: "Verify Permissions on Cron Configuration Files Are Not Modified - C\
+        onfirm ownership and permissions of cron packages"
   ansible.builtin.command:
     argv:
-    - rpm
-    - --verify
-    - --nodeps
-    - --nosignature
-    - --noscripts
-    - --nofiledigest
-    - --nosize
-    - --nomtime
-    - --nordev
-    - --nocaps
-    - --nolinkto
-    - --noghost
-    - '{{ item }}'
+      - rpm
+      - --verify
+      - --nodeps
+      - --nosignature
+      - --noscripts
+      - --nofiledigest
+      - --nosize
+      - --nomtime
+      - --nordev
+      - --nocaps
+      - --nolinkto
+      - --noghost
+      - '{{ item }}'
   loop:
-  - cronie
-  - crontabs
+    - cronie
+    - crontabs
   register: file_permissions_cron_not_modified_verify_after
   changed_when: false
-  failed_when: file_permissions_cron_not_modified_verify_after.rc != 0 or file_permissions_cron_not_modified_verify_after.stdout
-    | length > 0 or file_permissions_cron_not_modified_verify_after.stderr | length > 0
+  failed_when: "file_permissions_cron_not_modified_verify_after.rc != 0 or f\
+               ile_permissions_cron_not_modified_verify_after.stdout | lengt\
+               h > 0 or file_permissions_cron_not_modified_verify_after.stde\
+               rr | length > 0"
   when:
   - DISA_STIG_RHEL_10_400230 | bool
   - file_permissions_cron_not_modified | bool
